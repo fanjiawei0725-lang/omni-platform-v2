@@ -5,7 +5,7 @@ import type {
   FilterCondition,
   TimeRange,
 } from '@/interface';
-import { METRIC_LABEL_COLORS } from '@/constant';
+import { METRIC_LABEL_COLORS, NO_VALUE_OPERATORS } from '@/constant';
 
 // ── 生成指标标签（A/B/C…） ────────────────────────────────────────────
 export const getMetricLabel = (index: number): string =>
@@ -127,10 +127,9 @@ export const formatNumber = (num: number): string => {
 // ── 校验筛选条件是否完整 ──────────────────────────────────────────────
 // 返回第一个不完整条件的 id；全部完整返回 null
 export const validateFilters = (filters: FilterCondition[]): string | null => {
-  const NO_VALUE_OPS = ['is_null', 'not_null'];
   for (const f of filters) {
     if (!f.property) return f.id;
-    if (NO_VALUE_OPS.includes(f.operator)) continue;
+    if ((NO_VALUE_OPERATORS as readonly string[]).includes(f.operator)) continue;
     if (Array.isArray(f.value)) {
       if (f.value.length === 0) return f.id;
     } else if (f.value === '' || f.value === undefined || f.value === null) {
@@ -142,12 +141,15 @@ export const validateFilters = (filters: FilterCondition[]): string | null => {
 
 // ── 序列化为查询参数 ──────────────────────────────────────────────────
 export const buildFilterParams = (filters: FilterCondition[]) => ({
-  conditions: filters.map((f) => ({
-    field: f.property,
-    op: f.operator,
-    value: f.value,
-    logic: f.logic ?? 'and',
-  })),
+  conditions: filters.map((f) => {
+    const NO_VALUE_OPS = NO_VALUE_OPERATORS as readonly string[];
+    const base = {
+      field: f.property,
+      op: f.operator,
+      logic: f.logic ?? 'and',
+    };
+    return NO_VALUE_OPS.includes(f.operator) ? base : { ...base, value: f.value };
+  }),
 });
 
 // ── 快速时间范围转日期字符串 ──────────────────────────────────────────

@@ -28,6 +28,11 @@ describe('validateFilters', () => {
     expect(validateFilters(filters)).toBe('f1');
   });
 
+  it('returns filter id when value is null', () => {
+    const filters = [makeFilter({ value: null as unknown as string })];
+    expect(validateFilters(filters)).toBe('f1');
+  });
+
   it('returns null for is_null operator even with no value', () => {
     const filters = [makeFilter({ operator: 'is_null', value: undefined })];
     expect(validateFilters(filters)).toBeNull();
@@ -76,6 +81,12 @@ describe('buildFilterParams', () => {
     ];
     const result = buildFilterParams(filters);
     expect(result.conditions[1].logic).toBe('or');
+  });
+
+  it('omits value key for is_null operator', () => {
+    const filters = [makeFilter({ operator: 'is_null', value: undefined })];
+    const result = buildFilterParams(filters);
+    expect(result.conditions[0]).not.toHaveProperty('value');
   });
 });
 

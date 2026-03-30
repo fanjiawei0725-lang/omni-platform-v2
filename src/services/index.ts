@@ -19,7 +19,7 @@ export async function apiRequest<T = unknown>(
   return Promise.resolve({ code: 0, message: 'ok', data: null as unknown as T });
 }
 
-// ── 获取可用筛选属性列表 ────────────────────────────────────────────────
-// Mock 实现，后续替换为真实 URL
+// NOTE: 直接返回 mock 数据，绕过 apiRequest。
+// 对接真实 API 时替换为: return apiRequest('/api/filter-properties')
 export const getFilterProperties = (): Promise<FilterProperty[]> =>
   Promise.resolve(MOCK_FILTER_PROPERTIES);

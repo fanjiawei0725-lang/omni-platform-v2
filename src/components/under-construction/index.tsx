@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
 import { Construction } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 
 const TIPS = [
   '功能正在紧张开发中，敬请期待 🚀',

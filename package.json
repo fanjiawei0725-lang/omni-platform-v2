@@ -2,7 +2,7 @@
   "name": "omni-platform-v2",
   "version": "1.0.0",
   "private": true,
-  "description": "Omni DATA 数据分析平台 v2 —— 基于 Umi Max + Ant Design v6 重构",
+  "description": "Omni DATA 数据分析平台 v2 —— 基于 Umi Max + Ant Design v5 重构",
   "scripts": {
     "dev": "max dev",
     "build": "max build",

@@ -1,5 +1,5 @@
-import React from 'react';
 import { HEATMAP_DATA } from '@/constant/mock';
+import type React from 'react';
 
 // ── 热力图（自绘，@ant-design/plots Heatmap 需要特殊配置） ────────────
 const HeatmapChart: React.FC = () => {
@@ -20,7 +20,10 @@ const HeatmapChart: React.FC = () => {
         {/* Y 轴标签 */}
         <div className="flex flex-col gap-1 pt-5">
           {hours.map((h) => (
-            <div key={h} className="h-7 flex items-center text-[10px] text-[#8C8C8C] w-8 justify-end pr-1">
+            <div
+              key={h}
+              className="h-7 flex items-center text-[10px] text-[#8C8C8C] w-8 justify-end pr-1"
+            >
               {h}
             </div>
           ))}
@@ -29,7 +32,9 @@ const HeatmapChart: React.FC = () => {
           {/* X 轴标签 */}
           <div className="flex gap-1 mb-1">
             {days.map((d) => (
-              <div key={d} className="w-9 text-center text-[10px] text-[#8C8C8C]">{d}</div>
+              <div key={d} className="w-9 text-center text-[10px] text-[#8C8C8C]">
+                {d}
+              </div>
             ))}
           </div>
           {/* 格子 */}
@@ -43,7 +48,9 @@ const HeatmapChart: React.FC = () => {
                     key={`${day}-${hour}`}
                     title={`${day} ${hour}: ${z}`}
                     className="w-9 h-7 rounded cursor-pointer hover:opacity-80 transition-opacity"
-                    style={{ backgroundColor: getColor(z) }}
+                    style={{
+                      backgroundColor: getColor(z),
+                    }} /* getColor 返回运行时计算色值，Tailwind 无法处理 */
                   />
                 );
               })}
@@ -55,7 +62,11 @@ const HeatmapChart: React.FC = () => {
       <div className="flex items-center gap-2 mt-2 text-xs text-[#8C8C8C]">
         <span>低</span>
         {['#E6F4FF', '#1677FF', '#52C41A', '#FAAD14', '#FF4D4F'].map((c) => (
-          <div key={c} className="w-6 h-3 rounded" style={{ backgroundColor: c }} />
+          <div
+            key={c}
+            className="w-6 h-3 rounded"
+            style={{ backgroundColor: c }} /* 图例色块颜色为运行时数组值 */
+          />
         ))}
         <span>高</span>
       </div>

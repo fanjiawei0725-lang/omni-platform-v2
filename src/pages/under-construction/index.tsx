@@ -1,6 +1,6 @@
-import React from 'react';
-import UnderConstruction from '@/components/UnderConstruction';
+import UnderConstruction from '@/components/under-construction';
 import { useLocation } from '@umijs/max';
+import type React from 'react';
 
 const PAGE_NAMES: Record<string, string> = {
   '/user/segment': '用户分群',

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { validateFilters, buildFilterParams, createDefaultFilter } from '@/domain/analysis';
+import { buildFilterParams, createDefaultFilter, validateFilters } from '@/domain/analysis';
 import type { FilterCondition } from '@/interface';
+import { describe, expect, it } from 'vitest';
 
 const makeFilter = (overrides: Partial<FilterCondition> = {}): FilterCondition => ({
   id: 'f1',

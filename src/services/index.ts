@@ -1,5 +1,5 @@
-import type { ApiResponse, FilterProperty } from '@/interface';
 import { MOCK_FILTER_PROPERTIES } from '@/constant/mock';
+import type { ApiResponse, FilterProperty } from '@/interface';
 
 // ── token 存储 ────────────────────────────────────────────────────────
 const TOKEN_KEY = 'omni_token';

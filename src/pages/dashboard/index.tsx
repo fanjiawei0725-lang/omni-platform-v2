@@ -1,21 +1,28 @@
-import React, { useState } from 'react';
-import { Button, DatePicker } from 'antd';
-import { RefreshCw, Download, CalendarDays } from 'lucide-react';
+import ChartCard from '@/components/chart-card';
+import MetricCard from '@/components/metric-card';
+import UnderConstruction from '@/components/under-construction';
 import { useModel } from '@umijs/max';
-import MetricCard from '@/components/MetricCard';
-import ChartCard from '@/components/ChartCard';
-import TrendChart from './components/TrendChart';
+import { Button, DatePicker } from 'antd';
+import { CalendarDays, Download, RefreshCw } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import ComparisonChart from './components/ComparisonChart';
-import ProportionChart from './components/ProportionChart';
+import DataTable from './components/DataTable';
 import FunnelChart from './components/FunnelChart';
 import HeatmapChart from './components/HeatmapChart';
+import ProportionChart from './components/ProportionChart';
 import RealtimeChart from './components/RealtimeChart';
-import DataTable from './components/DataTable';
-import UnderConstruction from '@/components/UnderConstruction';
+import TrendChart from './components/TrendChart';
 
 // ── KPI 卡片数据 ───────────────────────────────────────────────────────
 const METRIC_CARDS = [
-  { title: '总访问量', value: '128,420', unit: 'PV', trend: 12.5, tooltip: '统计周期内页面总访问次数' },
+  {
+    title: '总访问量',
+    value: '128,420',
+    unit: 'PV',
+    trend: 12.5,
+    tooltip: '统计周期内页面总访问次数',
+  },
   { title: '独立用户数', value: '38,920', unit: 'UV', trend: 8.3, tooltip: '统计周期内独立访客数' },
   { title: '交易总额', value: '¥2,841,660', trend: -3.2, tooltip: '统计周期内完成支付的订单总额' },
   { title: '转化率', value: '5.8', unit: '%', trend: 1.4, tooltip: '下单用户 / 访问用户' },
@@ -57,7 +64,9 @@ const DashboardPage: React.FC = () => {
           >
             刷新
           </Button>
-          <Button size="small" icon={<Download size={12} />}>下载</Button>
+          <Button size="small" icon={<Download size={12} />}>
+            下载
+          </Button>
         </div>
       </div>
 

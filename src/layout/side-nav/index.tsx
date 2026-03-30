@@ -1,12 +1,20 @@
-import React, { useState } from 'react';
-import { Input, Modal } from 'antd';
-import { Plus, MoreHorizontal, Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useModel } from '@umijs/max';
+import { Button, Input, Modal } from 'antd';
+import { ChevronLeft, ChevronRight, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 
 // ── SideNav 主组件 ─────────────────────────────────────────────────────
 const SideNav: React.FC = () => {
-  const { boards, sharedBoards, activeDashboard, setActiveDashboard, addBoard, renameBoard, deleteBoard } =
-    useModel('useDashboardModel');
+  const {
+    boards,
+    sharedBoards,
+    activeDashboard,
+    setActiveDashboard,
+    addBoard,
+    renameBoard,
+    deleteBoard,
+  } = useModel('useDashboardModel');
 
   const [collapsed, setCollapsed] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -50,54 +58,74 @@ const SideNav: React.FC = () => {
               <span className="text-xs font-semibold text-[#8C8C8C] uppercase tracking-wide">
                 我的看板
               </span>
-              <button
+              <Button
+                type="text"
+                size="small"
+                icon={<Plus size={13} />}
                 onClick={() => setAddOpen(true)}
-                className="w-5 h-5 flex items-center justify-center rounded hover:bg-[#F0F0F0] text-[#8C8C8C] cursor-pointer"
-              >
-                <Plus size={13} />
-              </button>
+                className="text-[#8C8C8C]"
+              />
             </div>
           )}
 
           {boards.map((board) => (
             <div key={board.id} className="relative">
-              <button
+              {/* 看板行：用 div 避免 button 嵌套 button（非法 HTML） */}
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => setActiveDashboard(board.id)}
+                onKeyDown={(e) => e.key === 'Enter' && setActiveDashboard(board.id)}
                 className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors group cursor-pointer
-                  ${activeDashboard === board.id
-                    ? 'bg-[#E6F4FF] text-[#1677FF]'
-                    : 'text-[#595959] hover:bg-[#F5F5F5]'
+                  ${
+                    activeDashboard === board.id
+                      ? 'bg-[#E6F4FF] text-[#1677FF]'
+                      : 'text-[#595959] hover:bg-[#F5F5F5]'
                   }`}
               >
                 <span className="text-base flex-shrink-0">{board.icon}</span>
                 {!collapsed && (
                   <>
                     <span className="flex-1 text-left truncate">{board.name}</span>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); setMenuId(menuId === board.id ? null : board.id); }}
-                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded hover:bg-[#E0E0E0] cursor-pointer"
-                    >
-                      <MoreHorizontal size={13} />
-                    </button>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<MoreHorizontal size={13} />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuId(menuId === board.id ? null : board.id);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 text-[#8C8C8C]"
+                    />
                   </>
                 )}
-              </button>
+              </div>
 
               {/* 操作菜单 */}
               {menuId === board.id && !collapsed && (
                 <div className="absolute right-2 top-full mt-0.5 bg-white rounded-lg shadow-xl border border-[#E8E8E8] py-1 z-50 w-28 animate-slide-down">
-                  <button
+                  <Button
+                    type="text"
+                    block
+                    icon={<Pencil size={13} />}
                     onClick={() => openRename(board.id, board.name)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#595959] hover:bg-[#F5F5F5] cursor-pointer"
+                    className="flex items-center gap-2 px-3 text-sm text-[#595959] text-left"
                   >
-                    <Pencil size={13} /> 重命名
-                  </button>
-                  <button
-                    onClick={() => { deleteBoard(board.id); setMenuId(null); }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#FF4D4F] hover:bg-[#FFF1F0] cursor-pointer"
+                    重命名
+                  </Button>
+                  <Button
+                    type="text"
+                    block
+                    danger
+                    icon={<Trash2 size={13} />}
+                    onClick={() => {
+                      deleteBoard(board.id);
+                      setMenuId(null);
+                    }}
+                    className="flex items-center gap-2 px-3 text-sm text-left"
                   >
-                    <Trash2 size={13} /> 删除
-                  </button>
+                    删除
+                  </Button>
                 </div>
               )}
             </div>
@@ -112,27 +140,31 @@ const SideNav: React.FC = () => {
                 </span>
               </div>
               {sharedBoards.map((board) => (
-                <button
+                <div
                   key={board.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setActiveDashboard(board.id)}
+                  onKeyDown={(e) => e.key === 'Enter' && setActiveDashboard(board.id)}
                   className={`w-full flex items-center gap-2 px-3 py-2 text-sm cursor-pointer
                     ${activeDashboard === board.id ? 'bg-[#E6F4FF] text-[#1677FF]' : 'text-[#8C8C8C] hover:bg-[#F5F5F5]'}`}
                 >
                   <span className="text-base">{board.icon}</span>
                   <span className="truncate">{board.name}</span>
-                </button>
+                </div>
               ))}
             </div>
           )}
         </div>
 
         {/* ── 折叠按钮 ── */}
-        <button
+        <Button
+          type="text"
+          block
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center justify-center h-10 border-t border-[#F0F0F0] text-[#8C8C8C] hover:bg-[#F5F5F5] cursor-pointer"
-        >
-          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
+          icon={collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          className="h-10 border-t border-[#F0F0F0] rounded-none text-[#8C8C8C]"
+        />
       </aside>
 
       {/* 点击外部关闭菜单 */}

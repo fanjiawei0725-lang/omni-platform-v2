@@ -1,3 +1,4 @@
+import { METRIC_LABEL_COLORS, NO_VALUE_OPERATORS } from '@/constant';
 import type {
   AnalysisChartDataPoint,
   AnalysisMetric,
@@ -5,11 +6,9 @@ import type {
   FilterCondition,
   TimeRange,
 } from '@/interface';
-import { METRIC_LABEL_COLORS, NO_VALUE_OPERATORS } from '@/constant';
 
 // ── 生成指标标签（A/B/C…） ────────────────────────────────────────────
-export const getMetricLabel = (index: number): string =>
-  String.fromCharCode(65 + index); // A=65
+export const getMetricLabel = (index: number): string => String.fromCharCode(65 + index); // A=65
 
 // ── 创建默认指标 ──────────────────────────────────────────────────────
 export const createDefaultMetric = (index: number): AnalysisMetric => ({
@@ -107,10 +106,7 @@ export const filterOperationLogs = <T extends { type: string; user: string; deta
   userFilter: string
 ): T[] => {
   return logs.filter((log) => {
-    const matchSearch =
-      !search ||
-      log.detail.includes(search) ||
-      log.user.includes(search);
+    const matchSearch = !search || log.detail.includes(search) || log.user.includes(search);
     const matchType = !typeFilter || typeFilter === 'all' || log.type === typeFilter;
     const matchUser = !userFilter || userFilter === 'all' || log.user === userFilter;
     return matchSearch && matchType && matchUser;
@@ -153,9 +149,7 @@ export const buildFilterParams = (filters: FilterCondition[]) => ({
 });
 
 // ── 快速时间范围转日期字符串 ──────────────────────────────────────────
-export const quickRangeToDate = (
-  value: string
-): { start: string; end: string } => {
+export const quickRangeToDate = (value: string): { start: string; end: string } => {
   const now = new Date();
   const fmt = (d: Date) => d.toISOString().split('T')[0];
   const today = fmt(now);

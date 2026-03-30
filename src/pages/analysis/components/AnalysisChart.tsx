@@ -1,7 +1,7 @@
-import React from 'react';
-import { Line, Column, Area } from '@ant-design/plots';
 import { CHART_COLORS } from '@/constant';
 import type { AnalysisChartDataPoint, AnalysisMetric, ChartType } from '@/interface';
+import { Area, Column, Line } from '@ant-design/plots';
+import type React from 'react';
 
 interface AnalysisChartProps {
   data: AnalysisChartDataPoint[];

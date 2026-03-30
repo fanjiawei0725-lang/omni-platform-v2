@@ -1,7 +1,7 @@
-import React from 'react';
-import { Funnel } from '@ant-design/plots';
 import { CHART_COLORS } from '@/constant';
 import { FUNNEL_DATA } from '@/constant/mock';
+import { Funnel } from '@ant-design/plots';
+import type React from 'react';
 
 // ── 转化漏斗图 ─────────────────────────────────────────────────────────
 const FunnelChart: React.FC = () => {
@@ -12,8 +12,8 @@ const FunnelChart: React.FC = () => {
     color: CHART_COLORS,
     shape: 'funnel' as const,
     label: {
-      formatter: (d: { name: string; value: number }) =>
-        `${d.name}\n${d.value.toLocaleString()}`,
+      formatter: (d: { name?: string; value?: number } | undefined) =>
+        d ? `${d.name ?? ''}\n${(d.value ?? 0).toLocaleString()}` : '',
     },
     height: 220,
   };

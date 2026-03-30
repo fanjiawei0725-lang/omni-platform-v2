@@ -3,7 +3,14 @@ export const CHART_COLORS = ['#1677FF', '#52C41A', '#FAAD14', '#FF4D4F', '#7B61F
 
 // ── 指标标签颜色（A/B/C…） ────────────────────────────────────────────
 export const METRIC_LABEL_COLORS = [
-  '#1677FF', '#52C41A', '#FAAD14', '#FF4D4F', '#7B61FF', '#00B96B', '#13C2C2', '#FA8C16',
+  '#1677FF',
+  '#52C41A',
+  '#FAAD14',
+  '#FF4D4F',
+  '#7B61FF',
+  '#00B96B',
+  '#13C2C2',
+  '#FA8C16',
 ];
 
 // ── 时间粒度 ──────────────────────────────────────────────────────────
@@ -52,21 +59,21 @@ export const OP_LOG_TYPES = {
 
 // ── 操作日志类型展示配置（标签 + 颜色） ────────────────────────────────
 export const OP_LOG_TYPE_CONFIG: Record<string, { label: string; cls: string }> = {
-  query:  { label: '查询', cls: 'bg-[#E6F4FF] text-[#1677FF]' },
+  query: { label: '查询', cls: 'bg-[#E6F4FF] text-[#1677FF]' },
   export: { label: '导出', cls: 'bg-[#F9F0FF] text-[#722ED1]' },
   create: { label: '创建', cls: 'bg-[#F6FFED] text-[#52C41A]' },
   delete: { label: '删除', cls: 'bg-[#FFF1F0] text-[#FF4D4F]' },
-  edit:   { label: '编辑', cls: 'bg-[#FFFBE6] text-[#FAAD14]' },
-  login:  { label: '登录', cls: 'bg-[#E6FFFB] text-[#13C2C2]' },
-  share:  { label: '分享', cls: 'bg-[#FFF0F6] text-[#EB2F96]' },
+  edit: { label: '编辑', cls: 'bg-[#FFFBE6] text-[#FAAD14]' },
+  login: { label: '登录', cls: 'bg-[#E6FFFB] text-[#13C2C2]' },
+  share: { label: '分享', cls: 'bg-[#FFF0F6] text-[#EB2F96]' },
 };
 
 // ── 操作日志统计卡片 ──────────────────────────────────────────────────
 export const STAT_CARDS = [
   { label: '今日操作', value: '128', color: 'text-[#1677FF]' },
-  { label: '活跃用户', value: '10',  color: 'text-[#52C41A]' },
-  { label: '异常操作', value: '2',   color: 'text-[#FF4D4F]' },
-  { label: '导出次数', value: '8',   color: 'text-[#FAAD14]' },
+  { label: '活跃用户', value: '10', color: 'text-[#52C41A]' },
+  { label: '异常操作', value: '2', color: 'text-[#FF4D4F]' },
+  { label: '导出次数', value: '8', color: 'text-[#FAAD14]' },
 ];
 
 // ── 用户筛选下拉选项 ───────────────────────────────────────────────────
@@ -91,17 +98,17 @@ export interface NavTab {
 
 export const NAV_TABS: NavTab[] = [
   { key: '/dashboard', label: '数据看板', icon: null },
-  { key: '/analysis',  label: '分析工具', icon: null },
+  { key: '/analysis', label: '分析工具', icon: null },
   {
     key: '/user',
     label: '用户管理',
     icon: ChevronDown,
     children: [
       { key: '/user/segment', label: '用户分群' },
-      { key: '/user/tags',    label: '用户标签' },
+      { key: '/user/tags', label: '用户标签' },
     ],
   },
-  { key: '/data',     label: '数据管理', icon: ChevronDown },
+  { key: '/data', label: '数据管理', icon: ChevronDown },
   {
     key: '/settings',
     label: '基础设置',
@@ -114,7 +121,7 @@ export const NAV_TABS: NavTab[] = [
     icon: ChevronDown,
     children: [
       { key: '/account/settings', label: '账号设置' },
-      { key: '/account/logs',     label: '操作日志' },
+      { key: '/account/logs', label: '操作日志' },
     ],
   },
 ];
@@ -159,9 +166,9 @@ export const NO_VALUE_OPERATORS = ['is_null', 'not_null'] as const;
 
 // 按属性类型分类的操作符
 export const OPERATORS_BY_TYPE = {
-  string:  ['eq', 'neq', 'contains', 'not_contains', 'in', 'not_in', 'is_null', 'not_null'],
-  number:  ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'is_null', 'not_null'],
-  date:    ['before', 'after', 'between', 'is_null', 'not_null'],
+  string: ['eq', 'neq', 'contains', 'not_contains', 'in', 'not_in', 'is_null', 'not_null'],
+  number: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'is_null', 'not_null'],
+  date: ['before', 'after', 'between', 'is_null', 'not_null'],
   boolean: ['eq'],
 } as const;
 

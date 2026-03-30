@@ -1,17 +1,11 @@
 import { defineConfig } from '@umijs/max';
 
 export default defineConfig({
-  antd: {},
-  access: {},
   model: {},
-  initialState: {},
-  layout: false, // 使用自定义 layout
-  tailwindcss: {},
   routes: [
     {
       path: '/login',
       component: './login',
-      layout: false,
     },
     {
       path: '/',

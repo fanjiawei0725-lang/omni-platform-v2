@@ -1,4 +1,4 @@
-import type { AnalysisEvent, AnalysisProperty, Dashboard, OperationLog, TableRow } from '@/interface';
+import type { AnalysisEvent, AnalysisProperty, Dashboard, FilterProperty, OperationLog, TableRow } from '@/interface';
 
 // ── 事件列表 Mock ────────────────────────────────────────────────────
 export const MOCK_EVENTS: AnalysisEvent[] = [
@@ -181,4 +181,15 @@ export const MOCK_NOTIFICATIONS = [
   { id: 'n1', read: false, title: '数据更新完成', body: '概览看板数据已更新至 2026-03-27 14:00', time: '刚刚' },
   { id: 'n2', read: false, title: '任务完成通知', body: '「漏斗分析：购买转化」已执行完成，可查看结果', time: '10分钟前' },
   { id: 'n3', read: true, title: '系统维护公告', body: '系统将于今晚 02:00–04:00 进行例行维护，期间服务不可用', time: '1小时前' },
+];
+
+export const MOCK_FILTER_PROPERTIES: FilterProperty[] = [
+  { key: 'device_id',    label: '设备ID',       type: 'string',  category: 'user' },
+  { key: 'country',      label: '国家',          type: 'string',  category: 'user' },
+  { key: 'install_time', label: 'install_time', type: 'date',    category: 'user' },
+  { key: 'install_ver',  label: 'install_ver',  type: 'string',  category: 'user' },
+  { key: 'is_test_user', label: '是否测试用户', type: 'boolean', category: 'user' },
+  { key: 'afid',         label: 'afid',          type: 'string',  category: 'event' },
+  { key: 'platform',     label: '平台',          type: 'string',  category: 'event' },
+  { key: 'ltv',          label: 'LTV金额',       type: 'number',  category: 'user' },
 ];

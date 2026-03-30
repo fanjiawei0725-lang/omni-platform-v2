@@ -71,6 +71,7 @@ const SideNav: React.FC = () => {
           {boards.map((board) => (
             <div key={board.id} className="relative">
               {/* 看板行：用 div 避免 button 嵌套 button（非法 HTML） */}
+              {/* biome-ignore lint/a11y/useSemanticElements: inner AntD Button prevents using <button> here */}
               <div
                 role="button"
                 tabIndex={0}
@@ -142,6 +143,7 @@ const SideNav: React.FC = () => {
               {sharedBoards.map((board) => (
                 <div
                   key={board.id}
+                  // biome-ignore lint/a11y/useSemanticElements: consistent pattern with board rows above
                   role="button"
                   tabIndex={0}
                   onClick={() => setActiveDashboard(board.id)}
@@ -168,7 +170,13 @@ const SideNav: React.FC = () => {
       </aside>
 
       {/* 点击外部关闭菜单 */}
-      {menuId && <div className="fixed inset-0 z-40" onClick={() => setMenuId(null)} />}
+      {menuId && (
+        <div
+          className="fixed inset-0 z-40"
+          onClick={() => setMenuId(null)}
+          onKeyDown={(e) => e.key === 'Escape' && setMenuId(null)}
+        />
+      )}
 
       {/* 新增看板 Modal */}
       <Modal

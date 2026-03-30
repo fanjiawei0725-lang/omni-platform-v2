@@ -20,7 +20,7 @@ import { useState } from 'react';
 const OmniLogo: React.FC = () => (
   <div className="flex items-center gap-2 cursor-pointer select-none">
     <div className="w-8 h-8 rounded-lg bg-[#1677FF] flex items-center justify-center flex-shrink-0">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <circle cx="10" cy="10" r="7" stroke="white" strokeWidth="1.5" />
         <circle cx="10" cy="10" r="2.5" fill="white" />
         <line
@@ -332,7 +332,13 @@ const TopNav: React.FC = () => {
         </div>
       </div>
 
-      {openMenu && <div className="fixed inset-0 z-30" onClick={() => setOpenMenu(null)} />}
+      {openMenu && (
+        <div
+          className="fixed inset-0 z-30"
+          onClick={() => setOpenMenu(null)}
+          onKeyDown={(e) => e.key === 'Escape' && setOpenMenu(null)}
+        />
+      )}
     </header>
   );
 };

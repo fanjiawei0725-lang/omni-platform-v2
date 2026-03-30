@@ -47,11 +47,19 @@ export interface AnalysisProperty {
   category: 'user' | 'event' | 'tag' | 'segment';
 }
 
+export interface FilterProperty {
+  key: string;
+  label: string;
+  type: 'string' | 'number' | 'date' | 'boolean';
+  category: 'user' | 'event';
+}
+
 export interface FilterCondition {
   id: string;
   property: string;
+  propertyType: 'string' | 'number' | 'date' | 'boolean';
   operator: string;
-  value?: string;
+  value?: string | string[] | number | boolean;
   logic?: 'and' | 'or'; // 与上一条件的关系
 }
 

@@ -99,10 +99,6 @@ const CustomMetricPanel: React.FC<CustomMetricPanelProps> = ({ onConfirm, onCanc
             addToken({ type: 'event', display: event?.name ?? v, value: v });
           }}
           className="w-28"
-          style={{
-            border: '1px solid #D9D9D9',
-            borderRadius: 4,
-          }} /* 需覆盖 Select 默认无边框样式 */
         />
         {OPERATORS.map((op) => (
           <Button
@@ -130,13 +126,13 @@ const CustomMetricPanel: React.FC<CustomMetricPanelProps> = ({ onConfirm, onCanc
         />
       </div>
 
-      {/* 底部：名称 + 保存选项 + 操作按钮 */}
-      <div className="flex items-center gap-2 px-3 pb-3 flex-wrap">
+      {/* 底部：名称 + 保存选项 + 操作按钮，单行不换行 */}
+      <div className="flex items-center gap-2 px-3 pb-3 flex-nowrap">
         <Input
           size="small"
           value={metricName}
           onChange={(e) => setMetricName(e.target.value)}
-          className="w-32 flex-shrink-0"
+          className="w-28 flex-shrink-0"
         />
         <Checkbox
           checked={saveToLibrary}
@@ -145,14 +141,18 @@ const CustomMetricPanel: React.FC<CustomMetricPanelProps> = ({ onConfirm, onCanc
         >
           保存到指标管理
         </Checkbox>
-        <div className="flex gap-1.5 ml-auto flex-shrink-0">
-          <Button size="small" onClick={onCancel}>
-            取 消
-          </Button>
-          <Button type="primary" size="small" onClick={() => onConfirm(metricName, tokens)}>
-            确 定
-          </Button>
-        </div>
+        <div className="flex-1" />
+        <Button size="small" onClick={onCancel} className="flex-shrink-0">
+          取 消
+        </Button>
+        <Button
+          type="primary"
+          size="small"
+          onClick={() => onConfirm(metricName, tokens)}
+          className="flex-shrink-0"
+        >
+          确 定
+        </Button>
       </div>
     </div>
   );

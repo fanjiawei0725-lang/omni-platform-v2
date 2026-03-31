@@ -2,7 +2,7 @@ import FilterBuilder from '@/components/filter-builder';
 import { AGG_OPTIONS } from '@/constant';
 import { MOCK_EVENTS } from '@/constant/mock';
 import type { AnalysisMetric, FilterCondition } from '@/interface';
-import { Button, Select } from 'antd';
+import { Button, Input, Select } from 'antd';
 import { Copy, Filter, GripVertical, X } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
@@ -20,6 +20,10 @@ const aggOptions = AGG_OPTIONS.map((a) => ({ label: a.label, value: a.value }));
 // ── 单个指标行 ─────────────────────────────────────────────────────
 const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCopy }) => {
   const [showFilter, setShowFilter] = useState(metric.showFilter ?? false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [editingValue, setEditingValue] = useState(metric.name);
+  // 标记用户是否手动修改过名称（手动修改后不再自动同步）
+  const [nameManuallyEdited, setNameManuallyEdited] = useState(false);
 
   const toggleFilter = () => {
     const next = !showFilter;
@@ -29,9 +33,41 @@ const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCop
 
   const updateFilters = (filters: FilterCondition[]) => onUpdate({ filters });
 
+  const handleEventChange = (v: string) => {
+    const event = MOCK_EVENTS.find((e) => e.id === v);
+    const aggLabel = AGG_OPTIONS.find((a) => a.value === metric.agg)?.label ?? metric.agg;
+    const autoName = `${event?.name ?? v} · ${aggLabel}`;
+    const patch: Partial<AnalysisMetric> = { eventId: v };
+    if (!nameManuallyEdited) {
+      patch.name = autoName;
+      setEditingValue(autoName);
+    }
+    onUpdate(patch);
+  };
+
+  const handleAggChange = (v: string) => {
+    const eventName = MOCK_EVENTS.find((e) => e.id === metric.eventId)?.name ?? metric.eventId;
+    const aggLabel = AGG_OPTIONS.find((a) => a.value === v)?.label ?? v;
+    const autoName = `${eventName} · ${aggLabel}`;
+    const patch: Partial<AnalysisMetric> = { agg: v };
+    if (!nameManuallyEdited) {
+      patch.name = autoName;
+      setEditingValue(autoName);
+    }
+    onUpdate(patch);
+  };
+
+  const commitName = (val: string) => {
+    setIsEditingName(false);
+    if (val !== metric.name) {
+      setNameManuallyEdited(true);
+      onUpdate({ name: val });
+    }
+  };
+
   return (
-    <div className="mb-2 group">
-      <div className="flex items-center gap-1.5 py-1.5 px-2 rounded-lg hover:bg-[#FAFAFA] transition-colors">
+    <div className="mb-1.5 group">
+      <div className="flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-[#FAFAFA] transition-colors">
         {/* 拖拽把手 */}
         <GripVertical
           size={13}
@@ -41,12 +77,34 @@ const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCop
         {/* 指标标签圆圈 */}
         <div
           className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
-          style={{
-            backgroundColor: metric.color,
-          }} /* 指标颜色由 JS 动态分配，Tailwind 无法处理运行时变量 */
+          style={{ backgroundColor: metric.color }} /* 运行时动态颜色，Tailwind 无法处理 */
         >
           {metric.label}
         </div>
+
+        {/* 可编辑名称区域 */}
+        {isEditingName ? (
+          <Input
+            size="small"
+            autoFocus
+            value={editingValue}
+            onChange={(e) => setEditingValue(e.target.value)}
+            onBlur={() => commitName(editingValue)}
+            onPressEnter={() => commitName(editingValue)}
+            className="w-20 flex-shrink-0 text-[11px]"
+          />
+        ) : (
+          <span
+            className="text-[11px] text-[#8C8C8C] border-b border-dashed border-[#D9D9D9] cursor-pointer min-w-[48px] max-w-[80px] truncate flex-shrink-0"
+            onClick={() => {
+              setEditingValue(metric.name);
+              setIsEditingName(true);
+            }}
+            title={metric.name}
+          >
+            {metric.name}
+          </span>
+        )}
 
         {/* 事件选择 */}
         <Select
@@ -54,10 +112,7 @@ const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCop
           value={metric.eventId || undefined}
           placeholder="选择事件"
           options={eventOptions}
-          onChange={(v) => {
-            const event = MOCK_EVENTS.find((e) => e.id === v);
-            onUpdate({ eventId: v, name: event?.name ?? metric.name });
-          }}
+          onChange={handleEventChange}
           className="flex-1 min-w-0 text-xs"
         />
 
@@ -66,7 +121,7 @@ const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCop
           size="small"
           value={metric.agg}
           options={aggOptions}
-          onChange={(v) => onUpdate({ agg: v })}
+          onChange={handleAggChange}
           className="w-20 flex-shrink-0"
         />
 

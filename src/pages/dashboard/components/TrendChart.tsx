@@ -1,7 +1,7 @@
-import React from 'react';
-import { Line } from '@ant-design/plots';
 import { CHART_COLORS } from '@/constant';
 import { TREND_DATA } from '@/constant/mock';
+import { Line } from '@ant-design/plots';
+import type React from 'react';
 
 // ── 趋势折线图 ─────────────────────────────────────────────────────────
 const TrendChart: React.FC = () => {

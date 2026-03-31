@@ -1,7 +1,7 @@
-import React from 'react';
 import { Outlet, useLocation } from '@umijs/max';
-import TopNav from './TopNav';
-import SideNav from './SideNav';
+import type React from 'react';
+import SideNav from './side-nav';
+import TopNav from './top-nav';
 
 // ── 需要显示侧边栏的路径 ─────────────────────────────────────────────
 const PATHS_WITH_SIDEBAR = ['/dashboard'];

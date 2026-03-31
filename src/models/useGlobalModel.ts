@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import type { UserInfo } from '@/interface';
+import { useState } from 'react';
 
 const MOCK_USER: UserInfo = {
   name: '张三',

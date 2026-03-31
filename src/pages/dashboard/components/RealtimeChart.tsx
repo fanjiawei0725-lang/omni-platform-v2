@@ -1,7 +1,7 @@
-import React from 'react';
-import { Area } from '@ant-design/plots';
 import { CHART_COLORS } from '@/constant';
 import { REALTIME_DATA } from '@/constant/mock';
+import { Area } from '@ant-design/plots';
+import type React from 'react';
 
 // ── 实时指标面积图 ─────────────────────────────────────────────────────
 const RealtimeChart: React.FC = () => {

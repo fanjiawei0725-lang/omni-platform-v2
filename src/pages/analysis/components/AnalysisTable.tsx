@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
-import type { AnalysisChartDataPoint, AnalysisMetric } from '@/interface';
 import { calcSummary } from '@/domain/analysis';
 import { formatNumber } from '@/domain/analysis';
+import type { AnalysisChartDataPoint, AnalysisMetric } from '@/interface';
+import React, { useMemo } from 'react';
 
 interface AnalysisTableProps {
   data: AnalysisChartDataPoint[];
@@ -30,7 +30,12 @@ const AnalysisTable: React.FC<AnalysisTableProps> = ({ data, metrics, compareEna
             <th className="text-left py-2 px-3 text-[#8C8C8C] font-medium">日期</th>
             {metrics.map((m) => (
               <React.Fragment key={m.id}>
-                <th className="text-right py-2 px-3 font-medium" style={{ color: m.color }}>
+                <th
+                  className="text-right py-2 px-3 font-medium"
+                  style={{
+                    color: m.color,
+                  }} /* 指标颜色由 JS 动态分配，Tailwind 无法处理运行时变量 */
+                >
                   {m.name}
                 </th>
                 {compareEnabled && (

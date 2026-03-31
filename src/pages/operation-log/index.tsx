@@ -1,42 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { Input, Select } from 'antd';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { OP_LOG_TYPE_CONFIG, STAT_CARDS, USER_FILTER_OPTIONS } from '@/constant';
 import { OP_LOG_DATA } from '@/constant/mock';
 import { filterOperationLogs } from '@/domain/analysis';
-
-// ── 日志类型配置 ──────────────────────────────────────────────────────
-const TYPE_CONFIG: Record<string, { label: string; cls: string }> = {
-  query:  { label: '查询', cls: 'bg-[#E6F4FF] text-[#1677FF]' },
-  export: { label: '导出', cls: 'bg-[#F9F0FF] text-[#722ED1]' },
-  create: { label: '创建', cls: 'bg-[#F6FFED] text-[#52C41A]' },
-  delete: { label: '删除', cls: 'bg-[#FFF1F0] text-[#FF4D4F]' },
-  edit:   { label: '编辑', cls: 'bg-[#FFFBE6] text-[#FAAD14]' },
-  login:  { label: '登录', cls: 'bg-[#E6FFFB] text-[#13C2C2]' },
-  share:  { label: '分享', cls: 'bg-[#FFF0F6] text-[#EB2F96]' },
-};
-
-// ── 头部统计卡片数据 ──────────────────────────────────────────────────
-const STAT_CARDS = [
-  { label: '今日操作', value: '128', color: 'text-[#1677FF]' },
-  { label: '活跃用户', value: '10', color: 'text-[#52C41A]' },
-  { label: '异常操作', value: '2', color: 'text-[#FF4D4F]' },
-  { label: '导出次数', value: '8', color: 'text-[#FAAD14]' },
-];
-
-const TYPE_FILTER_OPTIONS = [
-  { label: '全部类型', value: 'all' },
-  ...Object.entries(TYPE_CONFIG).map(([k, v]) => ({ label: v.label, value: k })),
-];
-
-const USER_FILTER_OPTIONS = [
-  { label: '全部用户', value: 'all' },
-  ...['张三', '李四', '王五', '赵六', '陈七', '周八', '吴九', '郑十'].map((u) => ({
-    label: u,
-    value: u,
-  })),
-];
-
-const PAGE_SIZE = 10;
+import { Input, Pagination, Select } from 'antd';
+import { Search } from 'lucide-react';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 
 // ── 操作日志页面 ──────────────────────────────────────────────────────
 const OperationLogPage: React.FC = () => {
@@ -45,13 +13,20 @@ const OperationLogPage: React.FC = () => {
   const [userFilter, setUserFilter] = useState('all');
   const [page, setPage] = useState(1);
 
+  const PAGE_SIZE = 10;
+
   const filtered = useMemo(
     () => filterOperationLogs(OP_LOG_DATA, search, typeFilter, userFilter),
     [search, typeFilter, userFilter]
   );
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const pageData = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  // 类型筛选下拉选项（由常量生成）
+  const typeFilterOptions = [
+    { label: '全部类型', value: 'all' },
+    ...Object.entries(OP_LOG_TYPE_CONFIG).map(([k, v]) => ({ label: v.label, value: k })),
+  ];
 
   return (
     <div className="p-6 max-w-[1200px] mx-auto">
@@ -81,22 +56,31 @@ const OperationLogPage: React.FC = () => {
             prefix={<Search size={13} className="text-[#BFBFBF]" />}
             placeholder="搜索操作内容或用户"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="w-64"
             size="small"
           />
           <Select
             size="small"
             value={typeFilter}
-            options={TYPE_FILTER_OPTIONS}
-            onChange={(v) => { setTypeFilter(v); setPage(1); }}
+            options={typeFilterOptions}
+            onChange={(v) => {
+              setTypeFilter(v);
+              setPage(1);
+            }}
             className="w-28"
           />
           <Select
             size="small"
             value={userFilter}
             options={USER_FILTER_OPTIONS}
-            onChange={(v) => { setUserFilter(v); setPage(1); }}
+            onChange={(v) => {
+              setUserFilter(v);
+              setPage(1);
+            }}
             className="w-24"
           />
           <span className="ml-auto text-xs text-[#8C8C8C]">共 {filtered.length} 条记录</span>
@@ -117,13 +101,18 @@ const OperationLogPage: React.FC = () => {
           </thead>
           <tbody>
             {pageData.map((log, idx) => {
-              const typeConf = TYPE_CONFIG[log.type] ?? { label: log.type, cls: 'bg-[#F5F5F5] text-[#8C8C8C]' };
+              const typeConf = OP_LOG_TYPE_CONFIG[log.type] ?? {
+                label: log.type,
+                cls: 'bg-[#F5F5F5] text-[#8C8C8C]',
+              };
               return (
                 <tr
                   key={log.id}
                   className={`border-b border-[#F5F5F5] hover:bg-[#FAFAFA] ${idx % 2 === 1 ? 'bg-[#FDFDFD]' : ''}`}
                 >
-                  <td className="py-3 px-4 text-[#8C8C8C] text-xs">{(page - 1) * PAGE_SIZE + idx + 1}</td>
+                  <td className="py-3 px-4 text-[#8C8C8C] text-xs">
+                    {(page - 1) * PAGE_SIZE + idx + 1}
+                  </td>
                   <td className="py-3 px-4">
                     <div className="text-xs text-[#262626] tabular-nums">{log.fullTime}</div>
                   </td>
@@ -136,7 +125,9 @@ const OperationLogPage: React.FC = () => {
                     </div>
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${typeConf.cls}`}>
+                    <span
+                      className={`text-xs font-medium px-2 py-0.5 rounded-full ${typeConf.cls}`}
+                    >
                       {typeConf.label}
                     </span>
                   </td>
@@ -162,34 +153,17 @@ const OperationLogPage: React.FC = () => {
         {/* 分页 */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-[#F0F0F0]">
           <span className="text-xs text-[#8C8C8C]">
-            第 {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} 条，共 {filtered.length} 条
+            第 {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} 条，共{' '}
+            {filtered.length} 条
           </span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="w-7 h-7 flex items-center justify-center rounded border border-[#E8E8E8] disabled:opacity-40 hover:bg-[#F5F5F5] cursor-pointer"
-            >
-              <ChevronLeft size={13} />
-            </button>
-            {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => i + 1).map((p) => (
-              <button
-                key={p}
-                onClick={() => setPage(p)}
-                className={`w-7 h-7 flex items-center justify-center rounded border cursor-pointer text-xs
-                  ${page === p ? 'border-[#1677FF] bg-[#1677FF] text-white' : 'border-[#E8E8E8] hover:bg-[#F5F5F5] text-[#595959]'}`}
-              >
-                {p}
-              </button>
-            ))}
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="w-7 h-7 flex items-center justify-center rounded border border-[#E8E8E8] disabled:opacity-40 hover:bg-[#F5F5F5] cursor-pointer"
-            >
-              <ChevronRight size={13} />
-            </button>
-          </div>
+          <Pagination
+            size="small"
+            current={page}
+            pageSize={PAGE_SIZE}
+            total={filtered.length}
+            onChange={(p) => setPage(p)}
+            showSizeChanger={false}
+          />
         </div>
       </div>
     </div>

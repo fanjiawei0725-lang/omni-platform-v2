@@ -1,31 +1,29 @@
-import React, { useState } from 'react';
-import { Select, Button } from 'antd';
-import { ChevronDown, X, GripVertical, Copy, Filter, Trash2 } from 'lucide-react';
-import { MOCK_EVENTS } from '@/constant/mock';
+import FilterBuilder from '@/components/filter-builder';
 import { AGG_OPTIONS } from '@/constant';
-import FilterBuilder from '@/components/FilterBuilder';
+import { MOCK_EVENTS } from '@/constant/mock';
 import type { AnalysisMetric, FilterCondition } from '@/interface';
+import { Button, Input, Select } from 'antd';
+import { Copy, Filter, GripVertical, X } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 
 interface MetricRowProps {
   metric: AnalysisMetric;
   onUpdate: (patch: Partial<AnalysisMetric>) => void;
   onDelete: () => void;
   onCopy: () => void;
-  dragHandleProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
 const eventOptions = MOCK_EVENTS.map((e) => ({ label: e.name, value: e.id }));
 const aggOptions = AGG_OPTIONS.map((a) => ({ label: a.label, value: a.value }));
 
-// ── 单个指标行 ─────────────────────────────────────────────────────────
-const MetricRow: React.FC<MetricRowProps> = ({
-  metric,
-  onUpdate,
-  onDelete,
-  onCopy,
-  dragHandleProps,
-}) => {
-  const [showFilter, setShowFilter] = useState(metric.showFilter);
+// ── 单个指标行 ─────────────────────────────────────────────────────
+const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCopy }) => {
+  const [showFilter, setShowFilter] = useState(metric.showFilter ?? false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [editingValue, setEditingValue] = useState(metric.name);
+  // 标记用户是否手动修改过名称（手动修改后不再自动同步）
+  const [nameManuallyEdited, setNameManuallyEdited] = useState(false);
 
   const toggleFilter = () => {
     const next = !showFilter;
@@ -35,32 +33,84 @@ const MetricRow: React.FC<MetricRowProps> = ({
 
   const updateFilters = (filters: FilterCondition[]) => onUpdate({ filters });
 
-  return (
-    <div className="bg-[#FAFAFA] rounded-lg border border-[#F0F0F0] mb-2">
-      {/* 主行 */}
-      <div className="flex items-center gap-2 px-2 py-2 group">
-        {/* 拖拽把手 */}
-        <div
-          {...dragHandleProps}
-          className="text-[#BFBFBF] cursor-grab active:cursor-grabbing flex-shrink-0"
-        >
-          <GripVertical size={14} />
-        </div>
+  const handleEventChange = (v: string) => {
+    const event = MOCK_EVENTS.find((e) => e.id === v);
+    const aggLabel = AGG_OPTIONS.find((a) => a.value === metric.agg)?.label ?? metric.agg;
+    const autoName = `${event?.name ?? v} · ${aggLabel}`;
+    const patch: Partial<AnalysisMetric> = { eventId: v };
+    if (!nameManuallyEdited) {
+      patch.name = autoName;
+      setEditingValue(autoName);
+    }
+    onUpdate(patch);
+  };
 
-        {/* 标签圆圈 */}
+  const handleAggChange = (v: string) => {
+    const eventName = MOCK_EVENTS.find((e) => e.id === metric.eventId)?.name ?? metric.eventId;
+    const aggLabel = AGG_OPTIONS.find((a) => a.value === v)?.label ?? v;
+    const autoName = `${eventName} · ${aggLabel}`;
+    const patch: Partial<AnalysisMetric> = { agg: v };
+    if (!nameManuallyEdited) {
+      patch.name = autoName;
+      setEditingValue(autoName);
+    }
+    onUpdate(patch);
+  };
+
+  const commitName = (val: string) => {
+    setIsEditingName(false);
+    if (val !== metric.name) {
+      setNameManuallyEdited(true);
+      onUpdate({ name: val });
+    }
+  };
+
+  return (
+    <div className="mb-1.5 group">
+      <div className="flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-[#FAFAFA] transition-colors">
+        {/* 拖拽把手 */}
+        <GripVertical
+          size={13}
+          className="text-[#D9D9D9] cursor-grab flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+        />
+
+        {/* 指标标签圆圈 */}
         <div
-          className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
-          style={{ backgroundColor: metric.color }}
+          className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
+          style={{ backgroundColor: metric.color }} /* 运行时动态颜色，Tailwind 无法处理 */
         >
           {metric.label}
         </div>
 
-        {/* 指标名称（可编辑） */}
-        <input
-          value={metric.name}
-          onChange={(e) => onUpdate({ name: e.target.value })}
-          className="text-xs font-medium text-[#262626] bg-transparent border-0 outline-none w-16 min-w-0"
-        />
+        {/* 可编辑名称区域 */}
+        {isEditingName ? (
+          <Input
+            size="small"
+            autoFocus
+            value={editingValue}
+            onChange={(e) => setEditingValue(e.target.value)}
+            onBlur={() => commitName(editingValue)}
+            onPressEnter={() => commitName(editingValue)}
+            className="w-20 flex-shrink-0 text-[11px]"
+          />
+        ) : (
+          <span
+            className="text-[11px] text-[#8C8C8C] border-b border-dashed border-[#D9D9D9] cursor-pointer min-w-[48px] max-w-[80px] truncate flex-shrink-0"
+            onClick={() => {
+              setEditingValue(metric.name);
+              setIsEditingName(true);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                setEditingValue(metric.name);
+                setIsEditingName(true);
+              }
+            }}
+            title={metric.name}
+          >
+            {metric.name}
+          </span>
+        )}
 
         {/* 事件选择 */}
         <Select
@@ -68,7 +118,7 @@ const MetricRow: React.FC<MetricRowProps> = ({
           value={metric.eventId || undefined}
           placeholder="选择事件"
           options={eventOptions}
-          onChange={(v) => onUpdate({ eventId: v })}
+          onChange={handleEventChange}
           className="flex-1 min-w-0 text-xs"
         />
 
@@ -77,41 +127,41 @@ const MetricRow: React.FC<MetricRowProps> = ({
           size="small"
           value={metric.agg}
           options={aggOptions}
-          onChange={(v) => onUpdate({ agg: v })}
-          className="w-24"
+          onChange={handleAggChange}
+          className="w-20 flex-shrink-0"
         />
 
         {/* 操作按钮（hover 显示） */}
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button
+        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+          <Button
+            type="text"
+            size="small"
             onClick={toggleFilter}
-            className={`w-6 h-6 flex items-center justify-center rounded cursor-pointer
-              ${showFilter ? 'text-[#1677FF] bg-[#E6F4FF]' : 'text-[#8C8C8C] hover:bg-[#F0F0F0]'}`}
-            title="筛选"
-          >
-            <Filter size={12} />
-          </button>
-          <button
+            icon={<Filter size={11} />}
+            className={`w-6 h-6 p-0 ${showFilter ? 'text-[#1677FF]' : 'text-[#BFBFBF]'}`}
+          />
+          <Button
+            type="text"
+            size="small"
             onClick={onCopy}
-            className="w-6 h-6 flex items-center justify-center rounded text-[#8C8C8C] hover:bg-[#F0F0F0] cursor-pointer"
-            title="复制"
-          >
-            <Copy size={12} />
-          </button>
-          <button
+            icon={<Copy size={11} />}
+            className="w-6 h-6 p-0 text-[#BFBFBF]"
+          />
+          <Button
+            type="text"
+            size="small"
+            danger
             onClick={onDelete}
-            className="w-6 h-6 flex items-center justify-center rounded text-[#8C8C8C] hover:text-[#FF4D4F] hover:bg-[#FFF1F0] cursor-pointer"
-            title="删除"
-          >
-            <Trash2 size={12} />
-          </button>
+            icon={<X size={11} />}
+            className="w-6 h-6 p-0"
+          />
         </div>
       </div>
 
       {/* 筛选区（展开） */}
       {showFilter && (
-        <div className="px-4 pb-3 border-t border-[#F0F0F0] pt-2">
-          <FilterBuilder filters={metric.filters} onChange={updateFilters} />
+        <div className="ml-8 px-2 pt-2 pb-2 border-l-2 border-[#E6F4FF]">
+          <FilterBuilder filters={metric.filters ?? []} onChange={updateFilters} />
         </div>
       )}
     </div>

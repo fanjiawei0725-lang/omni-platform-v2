@@ -1,3 +1,4 @@
+import { METRIC_LABEL_COLORS, NO_VALUE_OPERATORS } from '@/constant';
 import type {
   AnalysisChartDataPoint,
   AnalysisMetric,
@@ -5,11 +6,9 @@ import type {
   FilterCondition,
   TimeRange,
 } from '@/interface';
-import { METRIC_LABEL_COLORS } from '@/constant';
 
 // ── 生成指标标签（A/B/C…） ────────────────────────────────────────────
-export const getMetricLabel = (index: number): string =>
-  String.fromCharCode(65 + index); // A=65
+export const getMetricLabel = (index: number): string => String.fromCharCode(65 + index); // A=65
 
 // ── 创建默认指标 ──────────────────────────────────────────────────────
 export const createDefaultMetric = (index: number): AnalysisMetric => ({
@@ -27,6 +26,7 @@ export const createDefaultMetric = (index: number): AnalysisMetric => ({
 export const createDefaultFilter = (): FilterCondition => ({
   id: `filter_${Date.now()}`,
   property: '',
+  propertyType: 'string',
   operator: 'eq',
   value: '',
   logic: 'and',
@@ -106,10 +106,7 @@ export const filterOperationLogs = <T extends { type: string; user: string; deta
   userFilter: string
 ): T[] => {
   return logs.filter((log) => {
-    const matchSearch =
-      !search ||
-      log.detail.includes(search) ||
-      log.user.includes(search);
+    const matchSearch = !search || log.detail.includes(search) || log.user.includes(search);
     const matchType = !typeFilter || typeFilter === 'all' || log.type === typeFilter;
     const matchUser = !userFilter || userFilter === 'all' || log.user === userFilter;
     return matchSearch && matchType && matchUser;
@@ -123,10 +120,36 @@ export const formatNumber = (num: number): string => {
   return String(num);
 };
 
+// ── 校验筛选条件是否完整 ──────────────────────────────────────────────
+// 返回第一个不完整条件的 id；全部完整返回 null
+export const validateFilters = (filters: FilterCondition[]): string | null => {
+  for (const f of filters) {
+    if (!f.property) return f.id;
+    if ((NO_VALUE_OPERATORS as readonly string[]).includes(f.operator)) continue;
+    if (Array.isArray(f.value)) {
+      if (f.value.length === 0) return f.id;
+    } else if (f.value === '' || f.value === undefined || f.value === null) {
+      return f.id;
+    }
+  }
+  return null;
+};
+
+// ── 序列化为查询参数 ──────────────────────────────────────────────────
+export const buildFilterParams = (filters: FilterCondition[]) => ({
+  conditions: filters.map((f) => {
+    const NO_VALUE_OPS = NO_VALUE_OPERATORS as readonly string[];
+    const base = {
+      field: f.property,
+      op: f.operator,
+      logic: f.logic ?? 'and',
+    };
+    return NO_VALUE_OPS.includes(f.operator) ? base : { ...base, value: f.value };
+  }),
+});
+
 // ── 快速时间范围转日期字符串 ──────────────────────────────────────────
-export const quickRangeToDate = (
-  value: string
-): { start: string; end: string } => {
+export const quickRangeToDate = (value: string): { start: string; end: string } => {
   const now = new Date();
   const fmt = (d: Date) => d.toISOString().split('T')[0];
   const today = fmt(now);

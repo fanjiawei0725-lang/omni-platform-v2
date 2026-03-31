@@ -1,29 +1,23 @@
-import React, { useReducer, useRef, useCallback, useState } from 'react';
-import { Button, Select, Tooltip } from 'antd';
-import {
-  Plus, RotateCcw, Save, Share2, RefreshCw, Download,
-  LineChart, BarChart2, AreaChart, Table2,
-  ChevronDown, Zap,
-} from 'lucide-react';
-import { useModel } from '@umijs/max';
-import MetricRow from './components/MetricRow';
-import AnalysisChart from './components/AnalysisChart';
-import AnalysisTable from './components/AnalysisTable';
-import FilterBuilder from '@/components/FilterBuilder';
-import {
-  createDefaultMetric,
-  createDefaultFilter,
-  generateMockAnalysisData,
-  quickRangeToDate,
-} from '@/domain/analysis';
-import { GRANULARITY_OPTIONS, QUICK_RANGES, COMPARE_OPTIONS, CHART_TYPES } from '@/constant';
-import { MOCK_PROPERTIES } from '@/constant/mock';
+import { createDefaultMetric, generateMockAnalysisData, validateFilters } from '@/domain/analysis';
 import type {
-  AnalysisMetric, FilterCondition, ChartType, Granularity,
-  AnalysisChartDataPoint, CompareConfig,
+  AnalysisChartDataPoint,
+  AnalysisMetric,
+  ChartType,
+  CompareConfig,
+  FilterCondition,
+  FilterProperty,
+  Granularity,
 } from '@/interface';
+import { getFilterProperties } from '@/services';
+import { Button } from 'antd';
+import dayjs from 'dayjs';
+import { Download, RefreshCw, Save } from 'lucide-react';
+import type React from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import ConfigPanel from './components/ConfigPanel';
+import ResultPanel from './components/ResultPanel';
 
-// ── State 类型 ──────────────────────────────────────────────────────────
+// ── State 类型 ───────────────────────────────────────────────────────
 interface AnalysisState {
   metrics: AnalysisMetric[];
   globalFilters: FilterCondition[];
@@ -42,6 +36,7 @@ type Action =
   | { type: 'UPDATE_METRIC'; id: string; patch: Partial<AnalysisMetric> }
   | { type: 'DELETE_METRIC'; id: string }
   | { type: 'COPY_METRIC'; id: string }
+  | { type: 'ADD_CUSTOM_METRIC'; name: string }
   | { type: 'SET_FILTERS'; filters: FilterCondition[] }
   | { type: 'SET_GROUP'; groupBy: string[] }
   | { type: 'SET_GRANULARITY'; granularity: Granularity }
@@ -52,13 +47,14 @@ type Action =
   | { type: 'SET_DATA'; data: AnalysisChartDataPoint[] }
   | { type: 'RESET' };
 
+const today = dayjs();
 const initialState: AnalysisState = {
   metrics: [createDefaultMetric(0)],
   globalFilters: [],
   groupBy: [],
   granularity: 'day',
-  dateStart: quickRangeToDate('last7').start,
-  dateEnd: quickRangeToDate('last7').end,
+  dateStart: today.subtract(6, 'day').format('YYYY-MM-DD'),
+  dateEnd: today.format('YYYY-MM-DD'),
   compareConfig: { type: null },
   chartType: 'line',
   isLoading: false,
@@ -79,54 +75,85 @@ function reducer(state: AnalysisState, action: Action): AnalysisState {
     case 'COPY_METRIC': {
       const src = state.metrics.find((m) => m.id === action.id);
       if (!src) return state;
-      const copy = { ...src, id: `metric_${Date.now()}`, label: String.fromCharCode(65 + state.metrics.length) };
-      return { ...state, metrics: [...state.metrics, copy] };
+      return {
+        ...state,
+        metrics: [
+          ...state.metrics,
+          {
+            ...src,
+            id: `metric_${Date.now()}`,
+            label: String.fromCharCode(65 + state.metrics.length),
+          },
+        ],
+      };
     }
-    case 'SET_FILTERS': return { ...state, globalFilters: action.filters };
-    case 'SET_GROUP': return { ...state, groupBy: action.groupBy };
-    case 'SET_GRANULARITY': return { ...state, granularity: action.granularity };
-    case 'SET_DATE': return { ...state, dateStart: action.start, dateEnd: action.end };
-    case 'SET_COMPARE': return { ...state, compareConfig: action.config };
-    case 'SET_CHART_TYPE': return { ...state, chartType: action.chartType };
-    case 'SET_LOADING': return { ...state, isLoading: action.loading };
-    case 'SET_DATA': return { ...state, data: action.data };
-    case 'RESET': return { ...initialState, metrics: [createDefaultMetric(0)] };
-    default: return state;
+    case 'ADD_CUSTOM_METRIC': {
+      const m = createDefaultMetric(state.metrics.length);
+      return {
+        ...state,
+        metrics: [...state.metrics, { ...m, name: action.name, eventId: '__custom__' }],
+      };
+    }
+    case 'SET_FILTERS':
+      return { ...state, globalFilters: action.filters };
+    case 'SET_GROUP':
+      return { ...state, groupBy: action.groupBy };
+    case 'SET_GRANULARITY':
+      return { ...state, granularity: action.granularity };
+    case 'SET_DATE':
+      return { ...state, dateStart: action.start, dateEnd: action.end };
+    case 'SET_COMPARE':
+      return { ...state, compareConfig: action.config };
+    case 'SET_CHART_TYPE':
+      return { ...state, chartType: action.chartType };
+    case 'SET_LOADING':
+      return { ...state, isLoading: action.loading };
+    case 'SET_DATA':
+      return { ...state, data: action.data };
+    case 'RESET':
+      return { ...initialState, metrics: [createDefaultMetric(0)] };
+    default:
+      return state;
   }
 }
-
-const propertyOptions = MOCK_PROPERTIES.map((p) => ({ label: p.name, value: p.id }));
-const granularityOptions = GRANULARITY_OPTIONS.map((g) => ({ label: g.label, value: g.value }));
-const compareOptions = COMPARE_OPTIONS.map((c) => ({ label: c.label, value: c.value }));
-
-// ── 图表类型切换按钮 ────────────────────────────────────────────────────
-const CHART_TYPE_BTNS = [
-  { type: CHART_TYPES.LINE, icon: LineChart, label: '折线图' },
-  { type: CHART_TYPES.BAR, icon: BarChart2, label: '柱状图' },
-  { type: CHART_TYPES.AREA, icon: AreaChart, label: '面积图' },
-  { type: CHART_TYPES.TABLE, icon: Table2, label: '数据表' },
-] as const;
 
 // ── 分析工具主页面 ────────────────────────────────────────────────────
 const AnalysisPage: React.FC = () => {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [panelW, setPanelW] = useState(420);
+  const [panelW, setPanelW] = useState(400);
+  const [filterProperties, setFilterProperties] = useState<FilterProperty[]>([]);
+  const [invalidFilterId, setInvalidFilterId] = useState<string | null>(null);
   const dragging = useRef(false);
 
-  // ── 面板拖拽分割线 ───────────────────────────────────────────────
+  // ── 加载属性列表 ──────────────────────────────────────────────────
+  useEffect(() => {
+    getFilterProperties().then(setFilterProperties);
+  }, []);
+
+  // ── 面板拖拽分割线 ────────────────────────────────────────────────
   const onMouseDown = useCallback(() => {
     dragging.current = true;
     const onMove = (e: MouseEvent) => {
       if (!dragging.current) return;
-      setPanelW((w) => Math.max(320, Math.min(700, w + e.movementX)));
+      setPanelW((w) => Math.max(300, Math.min(640, w + e.movementX)));
     };
-    const onUp = () => { dragging.current = false; window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+    const onUp = () => {
+      dragging.current = false;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   }, []);
 
-  // ── 查询 ──────────────────────────────────────────────────────────
+  // ── 查询：先校验筛选条件完整性 ───────────────────────────────────
   const handleQuery = () => {
+    const invalidId = validateFilters(state.globalFilters);
+    if (invalidId) {
+      setInvalidFilterId(invalidId);
+      return;
+    }
+    setInvalidFilterId(null);
     dispatch({ type: 'SET_LOADING', loading: true });
     setTimeout(() => {
       const data = generateMockAnalysisData(
@@ -139,201 +166,84 @@ const AnalysisPage: React.FC = () => {
     }, 800);
   };
 
-  const compareEnabled = state.compareConfig.type !== null;
-
   return (
     <div className="flex flex-col h-full">
-      {/* ── 页头 ─────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-[#E8E8E8] flex-shrink-0">
-        <div>
-          <h1 className="text-base font-semibold text-[#262626]">事件分析</h1>
-          <p className="text-xs text-[#8C8C8C]">数据更新于 2026-03-27 14:00</p>
-        </div>
+      {/* 页头 */}
+      <div className="flex items-center justify-between px-6 py-2 bg-white border-b border-[#E8E8E8] shadow-sm flex-shrink-0 z-20">
+        <h1 className="text-base font-semibold text-[#262626]">事件分析</h1>
         <div className="flex items-center gap-2">
-          <Button size="small" icon={<Save size={12} />} disabled={!state.data.length}>保存</Button>
-          <Button size="small" icon={<Share2 size={12} />}>分享</Button>
-          <Button size="small" icon={<RefreshCw size={12} />} onClick={handleQuery}>刷新</Button>
-          <Button size="small" icon={<Download size={12} />}>下载</Button>
+          <span className="text-xs text-[#BFBFBF]">数据更新于 10 分钟前</span>
+          <Button
+            type="primary"
+            size="middle"
+            icon={<Save size={13} />}
+            disabled={!state.data.length}
+            className="h-8 px-3"
+          >
+            保存
+          </Button>
+          <Button
+            size="middle"
+            icon={<RefreshCw size={13} />}
+            onClick={handleQuery}
+            className="h-8"
+          >
+            刷新
+          </Button>
+          <Button
+            size="middle"
+            icon={<Download size={13} />}
+            disabled={!state.data.length}
+            className="h-8"
+          >
+            下载
+          </Button>
         </div>
       </div>
 
-      {/* ── 主体（左配置 + 分割线 + 右结果） ─────────────────────── */}
+      {/* 主体：左侧配置 + 分割线 + 右侧结果 */}
       <div className="flex flex-1 overflow-hidden">
-        {/* 左侧配置面板 */}
-        <div
-          className="bg-white border-r border-[#E8E8E8] flex flex-col overflow-hidden flex-shrink-0"
-          style={{ width: panelW }}
-        >
-          <div className="flex-1 overflow-y-auto p-4 space-y-5">
-            {/* ── 事件选择 ── */}
-            <section>
-              <div className="text-xs font-semibold text-[#8C8C8C] uppercase tracking-wide mb-2">
-                事件选择
-              </div>
-              {state.metrics.map((m) => (
-                <MetricRow
-                  key={m.id}
-                  metric={m}
-                  onUpdate={(patch) => dispatch({ type: 'UPDATE_METRIC', id: m.id, patch })}
-                  onDelete={() => dispatch({ type: 'DELETE_METRIC', id: m.id })}
-                  onCopy={() => dispatch({ type: 'COPY_METRIC', id: m.id })}
-                />
-              ))}
-              <div className="flex gap-2 mt-2">
-                <Button
-                  size="small"
-                  icon={<Plus size={12} />}
-                  onClick={() => dispatch({ type: 'ADD_METRIC' })}
-                >
-                  添加指标
-                </Button>
-                <Button
-                  size="small"
-                  icon={<Zap size={12} />}
-                  className="text-[#722ED1] border-[#D3ADF7]"
-                >
-                  自定义指标
-                </Button>
-              </div>
-            </section>
-
-            {/* ── 全局筛选 ── */}
-            <section>
-              <div className="text-xs font-semibold text-[#8C8C8C] uppercase tracking-wide mb-2">
-                全局筛选
-              </div>
-              <FilterBuilder filters={state.globalFilters} onChange={(f) => dispatch({ type: 'SET_FILTERS', filters: f })} />
-            </section>
-
-            {/* ── 分组选择 ── */}
-            <section>
-              <div className="text-xs font-semibold text-[#8C8C8C] uppercase tracking-wide mb-2">
-                分组选择
-              </div>
-              <Select
-                mode="multiple"
-                size="small"
-                placeholder="总体（未分组）"
-                options={propertyOptions}
-                value={state.groupBy}
-                onChange={(v) => dispatch({ type: 'SET_GROUP', groupBy: v })}
-                className="w-full"
-              />
-            </section>
-          </div>
-
-          {/* 底部操作栏 */}
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#F0F0F0] bg-[#FAFAFA] flex-shrink-0">
-            <Button
-              size="small"
-              icon={<RotateCcw size={12} />}
-              onClick={() => dispatch({ type: 'RESET' })}
-            >
-              重置
-            </Button>
-            <Button
-              type="primary"
-              size="small"
-              loading={state.isLoading}
-              onClick={handleQuery}
-              className="px-6"
-            >
-              查询
-            </Button>
-          </div>
-        </div>
-
-        {/* 分割线（可拖拽） */}
-        <div
-          onMouseDown={onMouseDown}
-          className="w-1 bg-[#F0F0F0] hover:bg-[#1677FF] cursor-col-resize flex-shrink-0 transition-colors"
+        <ConfigPanel
+          metrics={state.metrics}
+          globalFilters={state.globalFilters}
+          groupBy={state.groupBy}
+          filterProperties={filterProperties}
+          invalidFilterId={invalidFilterId}
+          isLoading={state.isLoading}
+          panelW={panelW}
+          onMetricUpdate={(id, patch) => dispatch({ type: 'UPDATE_METRIC', id, patch })}
+          onMetricDelete={(id) => dispatch({ type: 'DELETE_METRIC', id })}
+          onMetricCopy={(id) => dispatch({ type: 'COPY_METRIC', id })}
+          onMetricAdd={() => dispatch({ type: 'ADD_METRIC' })}
+          onCustomMetricAdd={(name) => dispatch({ type: 'ADD_CUSTOM_METRIC', name })}
+          onFiltersChange={(filters) => {
+            dispatch({ type: 'SET_FILTERS', filters });
+            setInvalidFilterId(null);
+          }}
+          onGroupChange={(groupBy) => dispatch({ type: 'SET_GROUP', groupBy })}
+          onReset={() => dispatch({ type: 'RESET' })}
+          onQuery={handleQuery}
         />
 
-        {/* 右侧结果面板 */}
-        <div className="flex-1 overflow-y-auto bg-[#F5F5F5] p-4">
-          {/* 图表控制栏 */}
-          <div className="flex items-center gap-3 mb-4 flex-wrap">
-            {/* 时间粒度 */}
-            <Select
-              size="small"
-              value={state.granularity}
-              options={granularityOptions}
-              onChange={(v) => dispatch({ type: 'SET_GRANULARITY', granularity: v as Granularity })}
-              className="w-24"
-            />
+        {/* 拖拽分割线 */}
+        <div
+          onMouseDown={onMouseDown}
+          className="w-1 bg-transparent hover:bg-[#1677FF]/20 cursor-col-resize flex-shrink-0 transition-colors"
+        />
 
-            {/* 快捷时间范围 */}
-            <div className="flex rounded border border-[#E8E8E8] overflow-hidden">
-              {QUICK_RANGES.map((r) => {
-                const { start, end } = quickRangeToDate(r.value);
-                const active = state.dateStart === start && state.dateEnd === end;
-                return (
-                  <button
-                    key={r.value}
-                    onClick={() => dispatch({ type: 'SET_DATE', start, end })}
-                    className={`px-2.5 py-1 text-xs cursor-pointer transition-colors
-                      ${active ? 'bg-[#1677FF] text-white' : 'bg-white text-[#595959] hover:bg-[#F5F5F5]'}`}
-                  >
-                    {r.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* 对比周期 */}
-            <Select
-              size="small"
-              value={state.compareConfig.type ?? undefined}
-              placeholder="对比周期"
-              allowClear
-              options={compareOptions}
-              onChange={(v) => dispatch({ type: 'SET_COMPARE', config: { type: v ?? null } })}
-              className="w-28"
-            />
-
-            {/* 图表类型 */}
-            <div className="flex ml-auto rounded border border-[#E8E8E8] overflow-hidden">
-              {CHART_TYPE_BTNS.map(({ type, icon: Icon, label }) => (
-                <Tooltip key={type} title={label}>
-                  <button
-                    onClick={() => dispatch({ type: 'SET_CHART_TYPE', chartType: type })}
-                    className={`w-8 h-7 flex items-center justify-center cursor-pointer transition-colors
-                      ${state.chartType === type ? 'bg-[#1677FF] text-white' : 'bg-white text-[#595959] hover:bg-[#F5F5F5]'}`}
-                  >
-                    <Icon size={14} />
-                  </button>
-                </Tooltip>
-              ))}
-            </div>
-          </div>
-
-          {/* 图表 / 数据表 */}
-          <div className="bg-white rounded-xl border border-[#F0F0F0] shadow-sm p-4">
-            {state.chartType === 'table' ? (
-              <AnalysisTable
-                data={state.data}
-                metrics={state.metrics}
-                compareEnabled={compareEnabled}
-              />
-            ) : (
-              <AnalysisChart
-                data={state.data}
-                metrics={state.metrics}
-                chartType={state.chartType}
-                compareEnabled={compareEnabled}
-              />
-            )}
-
-            {/* 数据表（图表模式下也显示） */}
-            {state.chartType !== 'table' && state.data.length > 0 && (
-              <AnalysisTable
-                data={state.data}
-                metrics={state.metrics}
-                compareEnabled={compareEnabled}
-              />
-            )}
-          </div>
-        </div>
+        <ResultPanel
+          data={state.data}
+          metrics={state.metrics}
+          chartType={state.chartType}
+          granularity={state.granularity}
+          dateStart={state.dateStart}
+          dateEnd={state.dateEnd}
+          compareConfig={state.compareConfig}
+          onGranularityChange={(v) => dispatch({ type: 'SET_GRANULARITY', granularity: v })}
+          onDateChange={(start, end) => dispatch({ type: 'SET_DATE', start, end })}
+          onCompareChange={(config) => dispatch({ type: 'SET_COMPARE', config })}
+          onChartTypeChange={(chartType) => dispatch({ type: 'SET_CHART_TYPE', chartType })}
+        />
       </div>
     </div>
   );

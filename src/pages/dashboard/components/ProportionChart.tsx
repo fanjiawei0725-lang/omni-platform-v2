@@ -1,7 +1,7 @@
-import React from 'react';
-import { Pie } from '@ant-design/plots';
 import { CHART_COLORS } from '@/constant';
 import { PROPORTION_DATA } from '@/constant/mock';
+import { Pie } from '@ant-design/plots';
+import type React from 'react';
 
 // ── 地区分布饼图 ──────────────────────────────────────────────────────
 const ProportionChart: React.FC = () => {

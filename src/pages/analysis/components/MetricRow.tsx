@@ -100,6 +100,12 @@ const MetricRow: React.FC<MetricRowProps> = ({ metric, onUpdate, onDelete, onCop
               setEditingValue(metric.name);
               setIsEditingName(true);
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                setEditingValue(metric.name);
+                setIsEditingName(true);
+              }
+            }}
             title={metric.name}
           >
             {metric.name}

@@ -18,7 +18,7 @@ const CALC_OPTIONS = [
 
 // ── Section 标题 ─────────────────────────────────────────────────────
 const SectionLabel: React.FC<{ title: string }> = ({ title }) => (
-  <p className="text-xs font-medium text-[#8C8C8C] mb-3">{title}</p>
+  <p className="text-xs font-medium text-[#8C8C8C] mb-2">{title}</p>
 );
 
 interface ConfigPanelProps {
@@ -74,7 +74,7 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
       className="bg-white flex flex-col overflow-hidden flex-shrink-0 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.06)]"
       style={{ width: panelW }} /* 动态宽度由拖拽控制，Tailwind 无法处理运行时变量 */
     >
-      <div className="flex-1 overflow-y-auto px-4 pt-5">
+      <div className="flex-1 overflow-y-auto px-3 pt-4">
         {/* 事件选择区 */}
         <section className="mb-4">
           <SectionLabel title="事件选择" />
@@ -176,19 +176,19 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
       </div>
 
       {/* 底部操作栏 */}
-      <div className="flex items-center gap-2 px-4 py-3 border-t border-[#E8E8E8] bg-[#FAFAFA] flex-shrink-0">
+      <div className="flex items-center gap-2 px-3 py-3.5 border-t border-[#E8E8E8] bg-[#FAFAFA] flex-shrink-0">
         <Select
           size="small"
           value={calcMode}
           options={CALC_OPTIONS}
           onChange={setCalcMode}
-          className="w-24 flex-shrink-0"
+          className="w-24 flex-shrink-0 h-8"
         />
         <Button
           size="small"
           icon={<RotateCcw size={11} />}
           onClick={onReset}
-          className="flex-shrink-0"
+          className="flex-shrink-0 h-8"
         >
           重置
         </Button>
@@ -198,7 +198,7 @@ const ConfigPanel: React.FC<ConfigPanelProps> = ({
           loading={isLoading}
           onClick={onQuery}
           icon={!isLoading && <Search size={12} />}
-          className="flex-1"
+          className="flex-1 h-8"
         >
           查询
         </Button>

@@ -169,23 +169,33 @@ const AnalysisPage: React.FC = () => {
   return (
     <div className="flex flex-col h-full">
       {/* 页头 */}
-      <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-[#E8E8E8] shadow-sm flex-shrink-0 z-20">
+      <div className="flex items-center justify-between px-6 py-2 bg-white border-b border-[#E8E8E8] shadow-sm flex-shrink-0 z-20">
         <h1 className="text-base font-semibold text-[#262626]">事件分析</h1>
         <div className="flex items-center gap-2">
           <span className="text-xs text-[#BFBFBF]">数据更新于 10 分钟前</span>
           <Button
             type="primary"
-            size="small"
-            icon={<Save size={12} />}
+            size="middle"
+            icon={<Save size={13} />}
             disabled={!state.data.length}
-            className="px-3"
+            className="h-8 px-3"
           >
             保存
           </Button>
-          <Button size="small" icon={<RefreshCw size={12} />} onClick={handleQuery}>
+          <Button
+            size="middle"
+            icon={<RefreshCw size={13} />}
+            onClick={handleQuery}
+            className="h-8"
+          >
             刷新
           </Button>
-          <Button size="small" icon={<Download size={12} />} disabled={!state.data.length}>
+          <Button
+            size="middle"
+            icon={<Download size={13} />}
+            disabled={!state.data.length}
+            className="h-8"
+          >
             下载
           </Button>
         </div>

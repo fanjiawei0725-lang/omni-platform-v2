@@ -197,6 +197,6 @@ export const MULTI_VALUE_OPERATORS = ['in', 'not_in'] as const;
 // ── 属性分类 ──────────────────────────────────────────────────────────
 export const PROPERTY_CATEGORIES = [
   { label: '全部', value: 'all' },
-  { label: '用户属性', value: 'user' },
   { label: '事件属性', value: 'event' },
+  { label: '用户属性', value: 'user' },
 ] as const;

@@ -55,6 +55,7 @@ const PropertySelector: React.FC<PropertySelectorProps> = ({
       onSearch={(v) => setSearch(v)}
       onBlur={() => setSearch('')}
       className="w-28"
+      styles={{ popup: { root: { minWidth: 220 } } }}
       dropdownRender={(menu) => (
         <div>
           {/* 分类 Tab */}

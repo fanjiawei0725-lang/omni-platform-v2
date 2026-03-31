@@ -1,6 +1,6 @@
 ---
 date: 2026-03-30
-status: draft
+status: implemented
 ---
 
 ## 需求背景
